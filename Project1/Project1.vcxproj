@@ -128,6 +128,7 @@
     <ClCompile Include="Command_allocator.cpp" />
     <ClCompile Include="Command_list.cpp" />
     <ClCompile Include="Command_queue.cpp" />
+    <ClCompile Include="Constant_buffer.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="Device.cpp" />
     <ClCompile Include="DXGI.cpp" />
@@ -145,6 +146,7 @@
     <ClInclude Include="Command_allocator.h" />
     <ClInclude Include="Command_list.h" />
     <ClInclude Include="Command_queue.h" />
+    <ClInclude Include="Constant_buffer.h" />
     <ClInclude Include="DescriptorHeap.h" />
     <ClInclude Include="Device.h" />
     <ClInclude Include="DXGI.h" />

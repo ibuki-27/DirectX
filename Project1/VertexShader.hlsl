@@ -4,6 +4,20 @@ struct VSInput
     float4 color    : COLOR;     // 入力：頂点色
 };
 
+// カメラコンスタントバッファ
+cbuffer Constant_buffer : register(b0)
+{
+    matrix view;
+    matrix profection;
+};
+
+// ポリゴンコンスタントバッファ
+cbuffer Constant_buffer : register(b1)
+{
+    matrix world;
+    float4 color;
+};
+
 struct VSOutput
 {
     float4 position : SV_POSITION; // 出力：変換後座標
@@ -14,8 +28,14 @@ VSOutput vs(VSInput input)
 {
     VSOutput output;
 
-    // 3D座標を同次座標に変換
-    output.position = float4(input.position, 1.0f);
+    // 3D座標を4D同次座標に変換
+    float4 pos = float4(input.position, 1.0f);
+
+    pos = mul(pos, world);
+    pos = mul(pos, view);
+    pos = mul(pos, projection);
+
+    output.position = pos;
 
     // 色情報をそのまま次の段階に渡す
     output.color = input.color;
