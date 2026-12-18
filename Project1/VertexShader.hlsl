@@ -5,14 +5,14 @@ struct VSInput
 };
 
 // カメラコンスタントバッファ
-cbuffer Constant_buffer : register(b0)
+cbuffer CameraConstant_buffer : register(b0)
 {
     matrix view;
-    matrix profection;
+    matrix projection;
 };
 
 // ポリゴンコンスタントバッファ
-cbuffer Constant_buffer : register(b1)
+cbuffer PolygonConstant_buffer : register(b1)
 {
     matrix world;
     float4 color;

@@ -125,6 +125,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Camera.cpp" />
     <ClCompile Include="Command_allocator.cpp" />
     <ClCompile Include="Command_list.cpp" />
     <ClCompile Include="Command_queue.cpp" />
@@ -134,6 +135,7 @@
     <ClCompile Include="DXGI.cpp" />
     <ClCompile Include="Entry.cpp" />
     <ClCompile Include="Fence.cpp" />
+    <ClCompile Include="Object.cpp" />
     <ClCompile Include="Pipline_state_object.cpp" />
     <ClCompile Include="Render_target.cpp" />
     <ClCompile Include="Root_signature.cpp" />
@@ -143,6 +145,7 @@
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Camera.h" />
     <ClInclude Include="Command_allocator.h" />
     <ClInclude Include="Command_list.h" />
     <ClInclude Include="Command_queue.h" />
@@ -151,6 +154,7 @@
     <ClInclude Include="Device.h" />
     <ClInclude Include="DXGI.h" />
     <ClInclude Include="Fence.h" />
+    <ClInclude Include="Object.h" />
     <ClInclude Include="Pipline_state_object.h" />
     <ClInclude Include="Render_target.h" />
     <ClInclude Include="Root_signature.h" />

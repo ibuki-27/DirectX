@@ -18,8 +18,12 @@
 #include "Root_signature.h"
 #include "Shader.h"
 #include "Pipline_state_object.h"
+#include "Constant_buffer.h"
 
 #include "Triangle_polygon.h"
+
+#include "Camera.h"
+#include "Object.h"
 
 #include <cassert>
 
@@ -138,6 +142,33 @@ public:
             return false;
         }
 
+        // カメラの生成
+        cameraInstance_.initialize();
+
+        // 定数バッファ用ディスクリプタヒープの生成
+        // 定数バッファ用は CBV_SRV_UAV タイプで2つ分確保
+        if (!constantBufferDescriptorHeapInstance_.create(deviceInstance_, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 2, true))
+        {
+            assert(false && "定数バッファ用ディスクリプタヒープの作成に失敗しました");
+            return false;
+        }
+
+        // カメラ用コンスタントバッファの生成
+        // カメラ用はディスクリプタヒープの先頭に作成
+        if (!cameraConstantBufferInstance_.create(deviceInstance_, constantBufferDescriptorHeapInstance_, sizeof(Camera::ConstBufferData), 0))
+        {
+            assert(false && "カメラ用コンスタントバッファの作成に失敗しました");
+            return false;
+        }
+
+        // 三角形ポリゴン用コンスタントバッファの生成
+        // 三角形ポリゴン用はディスクリプタヒープの2番目に作成
+        if (!trianglePolygonConstantBufferInstance_.create(deviceInstance_, constantBufferDescriptorHeapInstance_, sizeof(Triangle_polygon::ConstBufferData), 1))
+        {
+            assert(false && "三角形ポリゴン用コンスタントバッファの作成に失敗しました");
+            return false;
+        }
+
         return true;
     }
 
@@ -147,6 +178,11 @@ public:
     {
         while (windowInstance_.messageLoop()) 
         {
+            // カメラの更新
+            cameraInstance_.update();
+            // 三角形オブジェクトの更新
+            triangleObjectInstance_.update();
+
             // 現在のバックバッファインデックスを取得
             const auto backBufferIndex = swapChainInstance_.get()->GetCurrentBackBufferIndex();
 
@@ -196,6 +232,34 @@ public:
             scissorRect.right = w;
             scissorRect.bottom = h;
             commandListInstance_.get()->RSSetScissorRects(1, &scissorRect);
+
+            // コンスタントバッファ用ディスクリプタヒープの設定
+            ID3D12DescriptorHeap* p[] = { constantBufferDescriptorHeapInstance_.get() };
+            commandListInstance_.get()->SetDescriptorHeaps(1, p);
+
+            // カメラのコンスタントバッファへデータ転送
+            Camera::ConstBufferData cameraData
+            {
+                DirectX::XMMatrixTranspose(cameraInstance_.viewMatrix()),
+                DirectX::XMMatrixTranspose(cameraInstance_.projection()),
+            };
+
+            UINT8* pCameraData{};
+            cameraConstantBufferInstance_.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pCameraData));
+            memcpy_s(pCameraData, sizeof(cameraData), &cameraData, sizeof(cameraData));
+            cameraConstantBufferInstance_.constantBuffer()->Unmap(0, nullptr);
+            commandListInstance_.get()->SetGraphicsRootDescriptorTable(0, cameraConstantBufferInstance_.getGpuDescriptorHandle());
+
+            // 三角形ポリゴンのコンスタントバッファへデータ転送
+            Triangle_polygon::ConstBufferData triangleData{
+            DirectX::XMMatrixTranspose(triangleObjectInstance_.world()),
+            triangleObjectInstance_.color()};
+            UINT8* pTriangleData{};
+            trianglePolygonConstantBufferInstance_.constantBuffer()->Map(0, nullptr, reinterpret_cast<void**>(&pTriangleData));
+            memcpy_s(pTriangleData, sizeof(triangleData), &triangleData, sizeof(triangleData));
+            trianglePolygonConstantBufferInstance_.constantBuffer()->Unmap(0, nullptr);
+            commandListInstance_.get()->SetGraphicsRootDescriptorTable(1, trianglePolygonConstantBufferInstance_.getGpuDescriptorHandle());
+
 
             // ポリゴンの描画
             trianglePolygonInstance_.draw(commandListInstance_);
@@ -259,11 +323,17 @@ private:
     UINT64 frameFenceValue_[2]{};  /// 現在のフレームのフェンス値
     UINT64 nextFenceValue_ = 1;    /// 次のフレームのフェンス値
 
-    Root_signature      rootSignatureInstance_{};       /// ルートシグネチャインスタンス
-    Shader             shaderInstance_{};              /// シェーダーインスタンス
-    Pipline_state_object piplineStateObjectInstance_{};  /// パイプラインステートオブジェクトインスタンス
-    Triangle_polygon    trianglePolygonInstance_{};     /// 三角形ポリゴンインスタンス
+    Root_signature       rootSignatureInstance_{};                /// ルートシグネチャインスタンス
+    Shader               shaderInstance_{};                       /// シェーダーインスタンス
+    Pipline_state_object piplineStateObjectInstance_{};           /// パイプラインステートオブジェクトインスタンス
+    DescriptorHeap       constantBufferDescriptorHeapInstance_{}; /// コンスタンスバッファ用ディスクリプタヒープインスタンス
 
+    Triangle_polygon    trianglePolygonInstance_{};               /// 三角形ポリゴンインスタンス
+    Object              triangleObjectInstance_{};                /// 三角形オブジェクトインスタンス
+	Constant_buffer     trianglePolygonConstantBufferInstance_{}; /// 三角形ポリゴン用コンスタントバッファインスタンス
+
+    Camera              cameraInstance_{};                        /// カメラインスタンス
+	Constant_buffer     cameraConstantBufferInstance_{};          /// カメラ用コンスタントバッファインスタンス
 };
 
 

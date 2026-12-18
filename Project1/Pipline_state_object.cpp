@@ -88,6 +88,7 @@ Pipline_state_object::~Pipline_state_object()
     if (FAILED(res)) 
     {
         assert(false && "パイプラインステートの作成に失敗");
+        return false;
     }
 
     return true;

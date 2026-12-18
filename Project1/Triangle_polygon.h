@@ -4,11 +4,20 @@
 
 #include "Device.h"
 #include "Command_list.h"
+#include <DirectXMath.h>
 
 // ポリゴンクラス
 
 class Triangle_polygon final
 {
+public:
+	// コンスタントバッファ用データ構造体
+	struct ConstBufferData
+	{
+		DirectX::XMMATRIX world_{}; // ワールド行列
+		DirectX::XMFLOAT4 color_{}; // カラー(RGBA)
+	};
+
 public:
 	// コンストラクタ
 	Triangle_polygon() = default;
