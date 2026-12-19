@@ -22,6 +22,9 @@ public:
 	// デストラクタ
 	~Object() = default;
 
+	// オブジェクトの初期化
+	void initialize(DirectX::XMFLOAT3 pos, DirectX::XMFLOAT4 color) noexcept;
+
 	// オブジェクトの更新
 	void update() noexcept;
 

@@ -1,6 +1,7 @@
 // ウィンドウ制御クラスの実装
 
 #include "Window.h"
+#include "Input.h"
 
 namespace {
 
@@ -77,6 +78,14 @@ namespace {
         // メッセージ処理
         TranslateMessage(&msg);
         DispatchMessage(&msg);
+
+        // キー情報の取得
+        static byte keyState[256]{};
+        if (GetKeyboardState(keyState))
+        {
+            // キー情報取得に成功したら、Input クラスに情報を渡す
+            Input::instance().updateKeyState(keyState);
+        }
     }
 
     return true;

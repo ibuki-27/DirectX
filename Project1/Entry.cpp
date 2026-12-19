@@ -5,6 +5,7 @@
 #include <dxgi1_4.h>
 
 #include "Window.h"
+#include "Input.h"
 
 #include "Device.h"
 #include "DXGI.h"
@@ -19,6 +20,7 @@
 #include "Shader.h"
 #include "Pipline_state_object.h"
 #include "Constant_buffer.h"
+#include "Depth_buffer.h"
 
 #include "Triangle_polygon.h"
 
@@ -169,6 +171,20 @@ public:
             return false;
         }
 
+        // デプスバッファ用ディスクリプタヒープの作成
+        if (!depthBufferDescriptorHeapInstance_.create(deviceInstance_, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1))
+        {
+            assert(false && "デプスバッファ用ディスクリプタヒープの作成に失敗しました");
+            return false;
+        }
+        // デプスバッファの生成
+        if (!depthBufferInstance_.create(deviceInstance_, depthBufferDescriptorHeapInstance_, windowInstance_))
+        {
+            assert(false && "デプスバッファの作成に失敗しました");
+            return false;
+        }
+
+
         return true;
     }
 
@@ -203,11 +219,16 @@ public:
 
             // レンダーターゲットの設定
             D3D12_CPU_DESCRIPTOR_HANDLE handles[] = { renderTargetInstance_.getDescriptorHandle(deviceInstance_, descriptorHeapInstance_, backBufferIndex) };
-            commandListInstance_.get()->OMSetRenderTargets(1, handles, false, nullptr);
+            // デプスバッファのハンドルも設定
+            D3D12_CPU_DESCRIPTOR_HANDLE depthHandle = depthBufferInstance_.getCpuDescriptorHandle();
+            commandListInstance_.get()->OMSetRenderTargets(1, handles, false, &depthHandle);
 
             // レンダーターゲットのクリア
             const float clearColor[] = { 0.0f, 0.0f, 0.0f, 1.0f };  // 黒色でクリア
             commandListInstance_.get()->ClearRenderTargetView(handles[0], clearColor, 0, nullptr);
+
+            // デプスバッファのクリア
+            commandListInstance_.get()->ClearDepthStencilView(depthHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
             // パイプラインステートの設定
             commandListInstance_.get()->SetPipelineState(piplineStateObjectInstance_.get());
@@ -333,7 +354,10 @@ private:
 	Constant_buffer     trianglePolygonConstantBufferInstance_{}; /// 三角形ポリゴン用コンスタントバッファインスタンス
 
     Camera              cameraInstance_{};                        /// カメラインスタンス
-	Constant_buffer     cameraConstantBufferInstance_{};          /// カメラ用コンスタントバッファインスタンス
+	Constant_buffer     cameraConstantBufferInstance_{}; 
+    
+    DescriptorHeap depthBufferDescriptorHeapInstance_{};  /// デプスバッファ用ディスクリプタヒープインスタンス
+    Depth_buffer    depthBufferInstance_{};                /// デプスバッファインスタンス
 };
 
 

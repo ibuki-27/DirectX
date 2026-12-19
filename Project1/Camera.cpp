@@ -3,6 +3,8 @@
 #include "Camera.h"
 #include <cmath>
 
+#include "Input.h"
+
 namespace
 {
 	// 定数
@@ -33,9 +35,19 @@ void Camera::initialize() noexcept
 void Camera::update() noexcept 
 {
 	static float angle = 0.0f;
-	angle += eyeMoveSpeed_;
-	position_.x = destTargetToView_ * std::sinf(angle);
-	position_.z = destTargetToView_ * std::cosf(angle);
+
+	if (Input::instance().getKey(VK_LEFT))
+	{
+		angle += eyeMoveSpeed_;
+		position_.x = destTargetToView_ * std::sinf(angle);
+		position_.z = destTargetToView_ * std::cosf(angle);
+	}
+	else if (Input::instance().getKey(VK_RIGHT))
+	{
+		angle -= eyeMoveSpeed_;
+		position_.x = destTargetToView_ * std::sinf(angle);
+		position_.z = destTargetToView_ * std::cosf(angle);
+	}
 
 	// ビュー行列の計算
 	view_ = DirectX::XMMatrixLookAtLH(

@@ -130,11 +130,13 @@
     <ClCompile Include="Command_list.cpp" />
     <ClCompile Include="Command_queue.cpp" />
     <ClCompile Include="Constant_buffer.cpp" />
+    <ClCompile Include="Depth_buffer.cpp" />
     <ClCompile Include="DescriptorHeap.cpp" />
     <ClCompile Include="Device.cpp" />
     <ClCompile Include="DXGI.cpp" />
     <ClCompile Include="Entry.cpp" />
     <ClCompile Include="Fence.cpp" />
+    <ClCompile Include="Input.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="Pipline_state_object.cpp" />
     <ClCompile Include="Render_target.cpp" />
@@ -150,10 +152,12 @@
     <ClInclude Include="Command_list.h" />
     <ClInclude Include="Command_queue.h" />
     <ClInclude Include="Constant_buffer.h" />
+    <ClInclude Include="Depth_buffer.h" />
     <ClInclude Include="DescriptorHeap.h" />
     <ClInclude Include="Device.h" />
     <ClInclude Include="DXGI.h" />
     <ClInclude Include="Fence.h" />
+    <ClInclude Include="Input.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="Pipline_state_object.h" />
     <ClInclude Include="Render_target.h" />
